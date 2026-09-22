@@ -345,7 +345,7 @@ const app = createApp({
     }
 
     // Theme
-    const theme = ref(localStorage.getItem('lib_theme') || 'dark');
+      const theme = ref(localStorage.getItem('system_theme') || 'dark');
     watch(theme, (newVal) => {
       document.documentElement.setAttribute('data-theme', newVal);
       localStorage.setItem('lib_theme', newVal);
@@ -759,7 +759,7 @@ const app = createApp({
         categoryDonutChartInstance = new Chart(cdc, {
           type: 'doughnut',
           data: {
-            labels: catLabels.map((name, i) => `${name} (${catData[i]}%)`),
+            labels: catLabels,
             datasets: [{
               data: catData,
               backgroundColor: catColors,
@@ -772,11 +772,7 @@ const app = createApp({
             maintainAspectRatio: false,
             cutout: '72%',
             plugins: { 
-              legend: { 
-                display: true, 
-                position: 'right', 
-                labels: { color: '#8E9CAA', font: { size: 10 }, boxWidth: 12, padding: 8 } 
-              } 
+              legend: { display: false } 
             }
           }
         });

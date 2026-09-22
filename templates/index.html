@@ -418,7 +418,7 @@
               <div class="card-title-row">
                 <div>
                   <h3>📉 Kitob berish dinamikasi</h3>
-                  <div class="card-subtitle">{{ (today || \"2026\").substring(0,4) }}-yil oylik ko'rsatkichlar</div>
+                  <div class="card-subtitle">2026-yil oylik ko'rsatkichlar</div>
                 </div>
                 <div style="display:flex; gap:8px; font-size:0.7rem;">
                   <span style="color:#2563EB; font-weight:700;">● Berilgan</span>
@@ -456,15 +456,15 @@
               <div class="chart-container-wrap" style="height:140px; position:relative;">
                 <canvas id="categoryDonutChart"></canvas>
                 <div class="donut-center-label">
-                  <div class="donut-center-val">{{ (dashStats.total_books || 12540).toLocaleString() }}</div>
+                  <div class="donut-center-val">{{ (dashStats?.total_books || 0).toLocaleString() }}</div>
                   <div class="donut-center-sub">Kitob</div>
                 </div>
               </div>
               <div class="donut-legend-grid">
-                <div class="donut-legend-item"><span><span class="donut-dot" style="background:#2563EB;"></span>Badiiy</span><b>35%</b></div>
-                <div class="donut-legend-item"><span><span class="donut-dot" style="background:#0EA5E9;"></span>Tibbiyot</span><b>28%</b></div>
-                <div class="donut-legend-item"><span><span class="donut-dot" style="background:#F59E0B;"></span>Ilmiy</span><b>20%</b></div>
-                <div class="donut-legend-item"><span><span class="donut-dot" style="background:#10B981;"></span>Boshqa</span><b>17%</b></div>
+                <div class="donut-legend-item" v-for="c in (dashStats?.category_stats || [])" :key="c.name || c.category">
+                  <span><span class="donut-dot" :style="{background: c.color || '#2563EB'}"></span>{{ c.name || c.category || 'Boshqa' }}</span>
+                  <b>{{ c.percent !== undefined ? c.percent : (c.percentage || 0) }}%</b>
+                </div>
               </div>
             </div>
 
@@ -2540,6 +2540,6 @@ function appendMessage(sender, text) {
 </script>
 
 <!-- App JS Logic -->
-<script src="/static/js/app.js?v=8"></script>
+<script src="/static/js/app.js?v=10"></script>
 </body>
 </html>
