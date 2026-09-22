@@ -712,7 +712,7 @@ const app = createApp({
             plugins: { legend: { display: false } },
             scales: {
               x: { grid: { display: false }, ticks: { color: '#8E9CAA', font: { size: 10 } } },
-              y: { grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { color: '#8E9CAA', font: { size: 10 } }, beginAtZero: true }
+              y: { grid: { color: 'rgba(0,0,0,0.06)' }, ticks: { color: '#8E9CAA', font: { size: 10 } }, beginAtZero: true, suggestedMax: 5 }
             }
           }
         });
@@ -742,7 +742,7 @@ const app = createApp({
             plugins: { legend: { display: false } },
             scales: {
               x: { grid: { display: false }, ticks: { color: '#8E9CAA', font: { size: 10 } } },
-              y: { grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { color: '#8E9CAA', font: { size: 10 } }, beginAtZero: true }
+              y: { grid: { color: 'rgba(0,0,0,0.06)' }, ticks: { color: '#8E9CAA', font: { size: 10 } }, beginAtZero: true, suggestedMax: 5 }
             }
           }
         });
@@ -754,14 +754,15 @@ const app = createApp({
         if (categoryDonutChartInstance) categoryDonutChartInstance.destroy();
         const catLabels = s.category_stats ? s.category_stats.map(c => c.name || c.category) : ['Badiiy', 'Tibbiyot', 'Ilmiy', 'Boshqa'];
         const catData = s.category_stats ? s.category_stats.map(c => c.percent !== undefined ? c.percent : (c.percentage || 25)) : [35, 28, 20, 17];
+        const catColors = s.category_stats ? s.category_stats.map(c => c.color || '#2563EB') : ['#2563EB', '#0EA5E9', '#F59E0B', '#10B981'];
 
         categoryDonutChartInstance = new Chart(cdc, {
           type: 'doughnut',
           data: {
-            labels: catLabels,
+            labels: catLabels.map((name, i) => `${name} (${catData[i]}%)`),
             datasets: [{
               data: catData,
-              backgroundColor: ['#2563EB', '#0EA5E9', '#F59E0B', '#10B981'],
+              backgroundColor: catColors,
               borderWidth: 0,
               hoverOffset: 4
             }]
@@ -770,7 +771,13 @@ const app = createApp({
             responsive: true,
             maintainAspectRatio: false,
             cutout: '72%',
-            plugins: { legend: { display: false } }
+            plugins: { 
+              legend: { 
+                display: true, 
+                position: 'right', 
+                labels: { color: '#8E9CAA', font: { size: 10 }, boxWidth: 12, padding: 8 } 
+              } 
+            }
           }
         });
       }
