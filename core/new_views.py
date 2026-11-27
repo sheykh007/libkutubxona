@@ -219,8 +219,14 @@ class BackupView(APIView):
         
     def post(self, request):
         # Trigger manual backup
-        db_path = settings.DATABASES['default']['NAME']
-        backup_dir = os.path.join(settings.BASE_DIR, 'backups')
+        db_path = str(settings.DATABASES['default']['NAME'])
+        if not os.path.exists(db_path):
+            return Response(
+                {'error': "Zaxira nusxasi faqat lokal SQLite bazasi uchun qo'llab-quvvatlanadi."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        base_backup_dir = '/tmp' if os.environ.get('VERCEL') else str(settings.BASE_DIR)
+        backup_dir = os.path.join(base_backup_dir, 'backups')
         os.makedirs(backup_dir, exist_ok=True)
         
         filename = f"backup_{datetime.now().strftime('%Y%m%d_%H%M%S')}.sqlite3"

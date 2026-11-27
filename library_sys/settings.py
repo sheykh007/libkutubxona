@@ -3,11 +3,16 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = 'django-insecure-library-management-system-key-2024-uzbekistan'
+SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-library-management-system-key-2024-uzbekistan')
 
-DEBUG = True
+DEBUG = os.environ.get('DEBUG', 'True').lower() in ('true', '1')
 
 ALLOWED_HOSTS = ['*']
+
+CSRF_TRUSTED_ORIGINS = [
+    'https://*.vercel.app',
+    'https://urgutlib.vercel.app',
+]
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -54,8 +59,8 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'library_sys.wsgi.application'
 
+import shutil
 import dj_database_url
-import os
 
 DATABASES = {
     'default': {
@@ -67,6 +72,13 @@ DATABASES = {
 db_from_env = dj_database_url.config(conn_max_age=600)
 if db_from_env:
     DATABASES['default'].update(db_from_env)
+elif os.environ.get('VERCEL'):
+    # Vercel deployment directory is read-only; copy bundled db.sqlite3 to /tmp so writes succeed.
+    tmp_db = Path('/tmp/db.sqlite3')
+    src_db = BASE_DIR / 'db.sqlite3'
+    if not tmp_db.exists() and src_db.exists():
+        shutil.copy2(src_db, tmp_db)
+    DATABASES['default']['NAME'] = tmp_db
 
 
 AUTH_PASSWORD_VALIDATORS = [
@@ -86,7 +98,7 @@ STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
+MEDIA_ROOT = Path('/tmp/media') if os.environ.get('VERCEL') else (BASE_DIR / 'media')
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
