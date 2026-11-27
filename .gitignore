@@ -5,3 +5,5 @@ env/
 .env
 staticfiles/
 .system_generated/
+
+.vercel

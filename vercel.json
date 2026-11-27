@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "urgutlib": {
+      "root": ".",
+      "framework": "django",
+      "entrypoint": "library_sys.wsgi:application"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": {
+        "type": "service",
+        "service": "urgutlib"
+      }
+    }
+  ]
+}
